@@ -82,6 +82,18 @@ fg-bg() {
   fi
 }
 
+# Paste with newlines repaired: tmux runs with extended-keys on (Claude Code
+# needs it in the nested HOME popup), and since tmux 3.8 a nested client
+# re-encodes each pasted newline as a Ctrl+J key code (\e[106;5u, or the
+# xterm form \e[27;5;106~) that lands in the paste as literal text.
+bracketed-paste-newlines() {
+  local pasted
+  zle .bracketed-paste pasted
+  pasted=${pasted//$'\e[106;5u'/$'\n'}
+  pasted=${pasted//$'\e[27;5;106~'/$'\n'}
+  LBUFFER+=$pasted
+}
+
 #############################
 #  ZLE Widget Registration  #
 #############################
@@ -93,6 +105,7 @@ if [[ -z "${__BUELL[BINDINGS_INITIALIZED]:-}" ]]; then
   zle -N zle-line-finish
   zle -N zle-keymap-select
   zle -N fg-bg
+  zle -N bracketed-paste bracketed-paste-newlines
 
   # Command line editing in external editor
   autoload -Uz edit-command-line
