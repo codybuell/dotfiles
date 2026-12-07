@@ -169,6 +169,14 @@ DesertEmailUsername = you@othersite.com
 DesertEmailAddress  = you@othersite.com
 DesertEmailVips     = vip1@email.com,vip2@email.com # comma separated, imapfilter flags mail from these senders
 
+# Hera Email Account
+HeraEmailSmtp       = smtp.gmail.com              # outgoing main server
+HeraEmailHost       = imap.gmail.com              # host & 'name' field in keychain
+HeraEmailKeychain   = you+mutt@othersite.com        # 'account' field in keychain
+HeraEmailUsername   = you@othersite.com
+HeraEmailAddress    = you@othersite.com
+HeraEmailVips       = vip1@email.com,vip2@email.com # comma separated, imapfilter flags mail from these senders
+
 
 ################################################################################
 #                                                                              #
@@ -212,8 +220,8 @@ DesertEmailVips     = vip1@email.com,vip2@email.com # comma separated, imapfilte
 ################################################################################
 
 
-Notes           = "~/Codex"
-Journal         = "~/Codex/Journal"
+Notes           = "~/NeoCodex"
+Journal         = "~/NeoCodex/Journal"
 
 Projects        = "~/Google Drive/My Drive/Projects"
 Domains         = "~/Google Drive/My Drive/Domains"
@@ -297,6 +305,7 @@ PATH01 = {{ OSHomeRoot }}{{ OSUsername }}/Gists # github gists folder
 PATH02 = {{ OSHomeRoot }}{{ OSUsername }}/.mail/Home # mutt mail directory
 PATH03 = {{ OSHomeRoot }}{{ OSUsername }}/.mail/Kion # mutt mail directory
 PATH09 = {{ OSHomeRoot }}{{ OSUsername }}/.mail/Desert # mutt mail directory
+PATH11 = {{ OSHomeRoot }}{{ OSUsername }}/.mail/Hera # mutt mail directory
 
                                                 # VIRTUALIZATION
 PATH04 = {{ OSHomeRoot }}{{ OSUsername }}/Machines # vm data directory
