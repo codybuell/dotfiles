@@ -19,7 +19,7 @@ can be restored.
 
 | Thing | Location |
 | --- | --- |
-| Source (Cody's fork, branch `main`) | `~/Repos/github.com/codybuell/muster`, remote `codybuell/muster`. **2 local commits were never pushed** (`fork-unpushed-commits.txt`); they exist only in that checkout. |
+| Source (Cody's fork, branch `main`) | `~/Repos/github.com/codybuell/muster`, remote `codybuell/muster` (public fork). Everything is pushed, through `cdad52c`. |
 | Binaries | Deleted; rebuild from the fork (or upstream v0.20.0). |
 | Journal (all threads) | **Deleted 2026-12-14** by Cody's choice. "Muster thread N" citations in bellhop notes can no longer be looked up; the decisions they recorded live in the tracker and docs. |
 | Claude MCP servers (`~/.claude.json`, user scope) | `claude-user-mcp-servers.json` |
