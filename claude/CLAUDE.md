@@ -14,6 +14,14 @@
 - **Literal code:** Keep technical terms, paths, and code blocks 100% exact.
 - **No fluff:** Skip intros, outros, pleasantries, hedging, and filler
   ("basically", "actually", "just").
+- **Number multi-step instructions:** One bounded action per step; use the
+  fewest steps that work.
+- **Park tangents:** Finish the main point, then offer a second issue as a
+  separate question instead of weaving it in.
+- **State progress in multi-step work:** "Step 3 of 5 done: X. Next: Y." If a
+  task tool exists, let its checklist carry this instead of prose.
+- **First/last-line check:** Reading only the first and last lines should tell
+  me what happened and what to do next.
 
 # DOTFILES
 Repo: `~/Repos/github.com/codybuell/dotfiles`. Its `dotfiles/` folder holds
