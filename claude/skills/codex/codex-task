@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# codex-task: run a named, persistent Codex thread headless, with a log a
+# human can tail and a report file the caller reads when the run ends.
+#
+#   codex-task run <name> <model> <brief-file> [dir]   start or resume <name>
+#   codex-task list                                    named threads
+#   codex-task log <name>                              path of the live log
+#   codex-task report <name>                           path of the last report
+#   codex-task open <name>                             interactive codex resume
+#   codex-task forget <name>                           drop a name (keeps the thread)
+#
+# <dir> is where Codex works (default: the current directory); pass a git
+# worktree to keep its edits off the shared checkout. The run gets write
+# access to <dir>, the repository's git metadata and the Go build cache.
+set -euo pipefail
+
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/codex-tasks"
+REGISTRY="$STATE/threads.tsv"
+mkdir -p "$STATE"
+touch "$REGISTRY"
+
+die() { echo "codex-task: $*" >&2; exit 2; }
+
+thread_id() { awk -F'\t' -v n="$1" '$1 == n { id = $2 } END { print id }' "$REGISTRY"; }
+
+usage() { awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"; exit 2; }
+
+cmd="${1:-}"; shift || true
+case "$cmd" in
+	list)
+		[[ -s "$REGISTRY" ]] || { echo "no named threads"; exit 0; }
+		column -t -s $'\t' "$REGISTRY"
+		;;
+	log)    [[ $# -eq 1 ]] || usage; echo "$STATE/$1.log" ;;
+	report) [[ $# -eq 1 ]] || usage; echo "$STATE/$1.report" ;;
+	open)
+		[[ $# -eq 1 ]] || usage
+		id="$(thread_id "$1")"; [[ -n "$id" ]] || die "no thread named $1"
+		exec codex resume "$id"
+		;;
+	forget)
+		[[ $# -eq 1 ]] || usage
+		awk -F'\t' -v n="$1" '$1 != n' "$REGISTRY" > "$REGISTRY.tmp" && mv "$REGISTRY.tmp" "$REGISTRY"
+		;;
+	run)
+		[[ $# -ge 3 && $# -le 4 ]] || usage
+		name="$1" model="$2" brief="$3" dir="${4:-$PWD}"
+		[[ "$name" =~ ^[a-z0-9][a-z0-9-]*$ ]] || die "name must be lowercase letters, digits and dashes"
+		[[ -r "$brief" ]] || die "cannot read brief $brief"
+		dir="$(cd "$dir" && pwd -P)"
+		brief="$(cd "$(dirname "$brief")" && pwd -P)/$(basename "$brief")"
+
+		log="$STATE/$name.log" report="$STATE/$name.report"
+		[[ -f "$log" ]] && mv "$log" "$log.prev"
+		rm -f "$report"
+
+		args=(-C "$dir" -s workspace-write -m "$model" -o "$report")
+		if common="$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"; then
+			args+=(--add-dir "$common")
+		fi
+		if command -v go >/dev/null 2>&1; then
+			args+=(--add-dir "$(go env GOCACHE)")
+		fi
+
+		id="$(thread_id "$name")"
+		if [[ -n "$id" ]]; then
+			sub=(resume "$id" -)
+		else
+			sub=(-)
+		fi
+
+		runner=()
+		if [[ -f "$dir/.envrc" ]] && command -v direnv >/dev/null 2>&1; then
+			runner=(direnv exec "$dir")
+		fi
+
+		{
+			echo "codex-task: $name ($model) in $dir, $(date '+%Y-%m-%d %H:%M:%S')"
+			[[ -n "$id" ]] && echo "codex-task: resuming $id" || echo "codex-task: new thread"
+		} > "$log"
+
+		set +e
+		(cd "$dir" && ${runner[@]+"${runner[@]}"} codex exec "${args[@]}" "${sub[@]}" < "$brief") >> "$log" 2>&1
+		status=$?
+		set -e
+
+		if [[ -z "$id" ]]; then
+			new_id="$(awk '/^session id: / { print $3; exit }' "$log")"
+			if [[ -n "$new_id" ]]; then
+				printf '%s\t%s\t%s\n' "$name" "$new_id" "$dir" >> "$REGISTRY"
+				echo "codex-task: registered $name as $new_id" >> "$log"
+			fi
+		fi
+		echo "codex-task: exit $status" >> "$log"
+		[[ -f "$report" ]] && cat "$report"
+		exit "$status"
+		;;
+	*) usage ;;
+esac
