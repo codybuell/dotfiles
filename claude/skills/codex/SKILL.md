@@ -69,5 +69,7 @@ something stayed blocked, tell the user the exact message; never pass
 
 ## Other commands
 
-`codex-task list` (name, thread id, dir), `codex-task log <name>`,
+`codex-task status` (what is running and for how long, each thread's last
+exit; answer "is anything running?" with it), `codex-task list` (name,
+thread id, dir), `codex-task log <name>`,
 `codex-task forget <name>` (drops the name, keeps the Codex thread).

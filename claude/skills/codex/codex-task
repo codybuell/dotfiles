@@ -3,6 +3,7 @@
 # human can tail and a report file the caller reads when the run ends.
 #
 #   codex-task run <name> <model> <brief-file> [dir]   start or resume <name>
+#   codex-task status                                  what is running, and each thread's last run
 #   codex-task list                                    named threads
 #   codex-task log <name>                              path of the live log
 #   codex-task report <name>                           path of the last report
@@ -25,8 +26,58 @@ thread_id() { awk -F'\t' -v n="$1" '$1 == n { id = $2 } END { print id }' "$REGI
 
 usage() { awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"; exit 2; }
 
+# A run file (<name>.run: pid, start epoch, model, dir) exists while a run
+# is in progress; a dead pid means the run was killed before cleaning up.
+running_pid() {
+	local f="$STATE/$1.run" pid
+	[[ -f "$f" ]] || return 1
+	pid="$(cut -f1 "$f")"
+	kill -0 "$pid" 2>/dev/null && echo "$pid"
+}
+
+duration() {
+	local s=$1
+	if ((s >= 3600)); then printf '%dh%02dm' $((s / 3600)) $((s % 3600 / 60))
+	elif ((s >= 60)); then printf '%dm%02ds' $((s / 60)) $((s % 60))
+	else printf '%ds' "$s"; fi
+}
+
 cmd="${1:-}"; shift || true
 case "$cmd" in
+	status)
+		now="$(date +%s)"
+		rows=()
+		names="$( { cut -f1 "$REGISTRY"; for f in "$STATE"/*.run; do [[ -e "$f" ]] || continue; basename "$f" .run; done; } | awk 'NF && !seen[$0]++')"
+		[[ -n "$names" ]] || { echo "no named threads"; exit 0; }
+		while IFS= read -r n; do
+			run="$STATE/$n.run" log="$STATE/$n.log"
+			if [[ -f "$run" ]]; then
+				IFS=$'\t' read -r pid start model dir < "$run"
+				if kill -0 "$pid" 2>/dev/null; then
+					rows+=("$n"$'\t'"running $(duration $((now - start)))"$'\t'"$model"$'\t'"$dir")
+					continue
+				fi
+				rm -f "$run"
+				rows+=("$n"$'\t'"killed"$'\t'"$model"$'\t'"$dir")
+				continue
+			fi
+			if [[ -f "$log" ]]; then
+				last="$(awk '/^codex-task: exit / { s = $3 } END { print s }' "$log")"
+				head="$(awk 'NR == 1 { print; exit }' "$log")"
+				model="$(echo "$head" | awk -F'[()]' '{ print $2 }')"
+				dir="$(echo "$head" | awk '{ for (i = 1; i <= NF; i++) if ($i == "in") { sub(/,$/, "", $(i + 1)); print $(i + 1); exit } }')"
+				ended="$(date -r "$log" '+%m-%d %H:%M')"
+				if [[ -n "$last" ]]; then
+					rows+=("$n"$'\t'"idle, last exit $last at $ended"$'\t'"$model"$'\t'"$dir")
+				else
+					rows+=("$n"$'\t'"idle, last run ended without exit at $ended"$'\t'"$model"$'\t'"$dir")
+				fi
+			else
+				rows+=("$n"$'\t'"idle, never run"$'\t'"-"$'\t'"-")
+			fi
+		done <<< "$names"
+		{ printf 'THREAD\tSTATE\tMODEL\tDIR\n'; printf '%s\n' "${rows[@]}"; } | column -t -s $'\t'
+		;;
 	list)
 		[[ -s "$REGISTRY" ]] || { echo "no named threads"; exit 0; }
 		column -t -s $'\t' "$REGISTRY"
@@ -50,9 +101,15 @@ case "$cmd" in
 		dir="$(cd "$dir" && pwd -P)"
 		brief="$(cd "$(dirname "$brief")" && pwd -P)/$(basename "$brief")"
 
-		log="$STATE/$name.log" report="$STATE/$name.report"
+		if pid="$(running_pid "$name")"; then
+			die "$name is already running (pid $pid); one run per thread"
+		fi
+
+		log="$STATE/$name.log" report="$STATE/$name.report" runfile="$STATE/$name.run"
 		[[ -f "$log" ]] && mv "$log" "$log.prev"
 		rm -f "$report"
+		printf '%s\t%s\t%s\t%s\n' "$$" "$(date +%s)" "$model" "$dir" > "$runfile"
+		trap 'rm -f "$runfile"' EXIT
 
 		args=(-C "$dir" -s workspace-write -m "$model" -o "$report")
 		if common="$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"; then
