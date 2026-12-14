@@ -58,7 +58,7 @@
       "Bash(git push:*)"
     ]
   },
-  "model": "fable",
+  "model": "claude-opus-5-5",
   "hooks": {
     "PreToolUse": [
       {
