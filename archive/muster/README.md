@@ -19,9 +19,9 @@ can be restored.
 
 | Thing | Location |
 | --- | --- |
-| Source (Cody's fork, branch `main`) | `~/Repos/github.com/codybuell/muster`, remote `codybuell/muster`. **2 local commits were never pushed** (`fork-unpushed-commits.txt`); patches in `~/Archive/muster/fork-unpushed-patches/`. |
-| Last built binary | `~/Archive/muster/muster-fork-binary` (was `~/.local/bin/muster`). The upstream v0.20.0 binary was deleted; rebuild from upstream if needed. |
-| Journal (all threads, both buses) | `~/Archive/muster/muster-journal-2026-12-14.tar.gz`, holding `~/.local/share/muster` and the retired `~/.local/share/muster-bellhop`. **Private**: agent messages may contain guest or customer details; never commit it. |
+| Source (Cody's fork, branch `main`) | `~/Repos/github.com/codybuell/muster`, remote `codybuell/muster`. **2 local commits were never pushed** (`fork-unpushed-commits.txt`); they exist only in that checkout. |
+| Binaries | Deleted; rebuild from the fork (or upstream v0.20.0). |
+| Journal (all threads) | **Deleted 2026-12-14** by Cody's choice. "Muster thread N" citations in bellhop notes can no longer be looked up; the decisions they recorded live in the tracker and docs. |
 | Claude MCP servers (`~/.claude.json`, user scope) | `claude-user-mcp-servers.json` |
 | Claude hooks and permission (`claude/settings.json`) | `claude-settings-fragment.json` |
 | Codex MCP server (`codex/config.toml`) | `codex-config-fragment.toml` |
@@ -33,16 +33,15 @@ can be restored.
 
 ## Restoring
 
-1. Build: in the fork, `GOTOOLCHAIN=auto go build -o ~/.local/bin/muster ./cmd/muster`
-   (or copy the archived binary back).
-2. Journal: `tar xzf ~/Archive/muster/muster-journal-2026-12-14.tar.gz -C ~/.local/share`.
-3. Claude: `claude mcp add -s user muster -- muster mcp` and
+1. Build: in the fork, `GOTOOLCHAIN=auto go build -o ~/.local/bin/muster ./cmd/muster`.
+   The bus starts empty; the old journal is gone.
+2. Claude: `claude mcp add -s user muster -- muster mcp` and
    `claude mcp add -s user muster-channel -- muster channel`; merge the hooks
    and `mcp__muster` allow from `claude-settings-fragment.json` into
    `claude/settings.json`; restore the `claude()` wrapper's
    `--dangerously-load-development-channels server:muster-channel` flag.
-4. Codex: re-add the `[mcp_servers.muster]` block, copy `codex-hooks.json` to
+3. Codex: re-add the `[mcp_servers.muster]` block, copy `codex-hooks.json` to
    `~/.codex/hooks.json`, and trust the hooks on the next Codex launch.
-5. bellhop: restore the `.envrc` lines and the release-gate hold, and read
+4. bellhop: restore the `.envrc` lines and the release-gate hold, and read
    `bellhop-agent-cluster.md` for the per-pane launch and daemon restart
    procedure (never set `MUSTER_HOME`, `MUSTER_BACKEND` or `MUSTER_REMOTE_URL`).
