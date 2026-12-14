@@ -32,9 +32,13 @@ The helper is `codex-task`, next to this file
    - who it is and that its final message is its report to you;
    - the task, the files or area, and what done looks like;
    - where to work. For any write, create a worktree and branch first
-     yourself (`git worktree add ../<repo>-<name> -b <name>/<topic>`) and
-     pass it as `<dir>`; the brief says commit on that branch, no merge, no
-     push, no tracker edits unless asked;
+     yourself (`git worktree add ../<repo>-<name> -b <name>/<topic>`),
+     set it up the way the project's CLAUDE.md says a worktree must be
+     (decrypting env files, claiming a dev slot, `direnv allow`; the run
+     loads the worktree's `.envrc`), and pass it as `<dir>`. The brief says
+     commit on that branch, no merge, no push, no tracker edits unless
+     asked. Reuse one worktree per thread; remove it (and release any
+     slot) once its work has landed;
    - the project's standing rules the peer must not break (no production,
      no live third-party calls, no paid model calls, commit style);
    - the report format: branch and sha, files, tests and results, anything

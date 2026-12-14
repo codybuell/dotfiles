@@ -91,6 +91,9 @@ case "$cmd" in
 				echo "codex-task: registered $name as $new_id" >> "$log"
 			fi
 		fi
+		if grep -q 'direnv: error .* is blocked' "$log"; then
+			echo "codex-task: $dir/.envrc is not allowed; set the directory up per the project's worktree rules, then direnv allow" >> "$log"
+		fi
 		echo "codex-task: exit $status" >> "$log"
 		[[ -f "$report" ]] && cat "$report"
 		exit "$status"
