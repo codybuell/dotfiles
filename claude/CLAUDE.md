@@ -30,6 +30,11 @@ Matches `~/.config/nvim/ftplugin/gitcommit.lua`, which sets `cc = {51, 73}`.
 - Bullets use `-`, hanging-indented to align.
 - Committing is fine (see permissions memory); pushing is not, unless asked.
 
+# CODEX PEERS
+Delegate work to Codex peer agents (`<project>-astra`, `<project>-sol`) with
+the `codex` skill: headless `codex-task` runs the user watches in a tab, no
+message bus. The project's CLAUDE.md says whether it uses peers.
+
 # TOOLS
 - **Read** files with Read — never `cat`, `head`, `tail`, or `sed -n`.
 - **Edit** files with Edit/Write — never `sed -i`, `python3 -c`, `echo >`, or heredocs.

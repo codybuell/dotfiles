@@ -1,0 +1,5 @@
+[mcp_servers]
+[mcp_servers.muster]
+args = ['mcp']
+command = 'muster'
+

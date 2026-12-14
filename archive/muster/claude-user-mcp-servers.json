@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "muster": {
+      "args": [
+        "mcp"
+      ],
+      "command": "muster",
+      "env": {},
+      "type": "stdio"
+    },
+    "muster-channel": {
+      "args": [
+        "channel"
+      ],
+      "command": "muster",
+      "env": {},
+      "type": "stdio"
+    }
+  }
+}

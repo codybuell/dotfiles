@@ -1,0 +1,2 @@
+cdad52c Scope paneless Stop counts to the agent's pane
+fef101f Isolate Codex identities behind a shared daemon

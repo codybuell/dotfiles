@@ -1,0 +1,34 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "command": "/Users/pbuell/.local/bin/muster hook SessionStart codex",
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "command": "/Users/pbuell/.local/bin/muster hook Stop codex",
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "command": "/Users/pbuell/.local/bin/muster hook SessionEnd codex",
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  }
+}
