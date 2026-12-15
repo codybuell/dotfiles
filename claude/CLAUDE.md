@@ -36,7 +36,11 @@ Matches `~/.config/nvim/ftplugin/gitcommit.lua`, which sets `cc = {51, 73}`.
 - **Blank line**, then body **hard-wrapped at 72 columns**. Never rely on the reader's terminal to wrap.
 - **Explain what and why, not how** — the diff already shows how. Prior decisions, rejected alternatives, and non-obvious constraints belong here.
 - Bullets use `-`, hanging-indented to align.
-- Committing is fine (see permissions memory); pushing is not, unless asked.
+- Committing is fine (see permissions memory).
+- **Pushing:** push without asking in private `companyrobot` repos; anywhere
+  else (public repos, other owners) only when asked. The `git-push-gate.sh`
+  hook enforces this: it auto-approves pushes to private `companyrobot`
+  repos and prompts for the rest. Never force-push without asking.
 
 # CODEX PEERS
 Delegate work to Codex peer agents (`<project>-astra`, `<project>-sol`) with
