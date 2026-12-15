@@ -53,9 +53,6 @@
       "Bash(tree-sitter --version)",
       "mcp__claude_ai_Notion__notion-fetch",
       "mcp__claude_ai_Notion__notion-get-comments"
-    ],
-    "ask": [
-      "Bash(git push:*)"
     ]
   },
   "model": "claude-opus-5-5",
@@ -64,6 +61,11 @@
       {
         "matcher": "Bash",
         "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/git-push-gate.sh",
+            "timeout": 15
+          },
           {
             "type": "command",
             "command": "$HOME/.claude/hooks/prefer-native-tools.sh"
